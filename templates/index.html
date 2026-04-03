@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>AI Image Caption Generator</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+
+<div class="container">
+
+<h1>🧠 AI Caption Generator</h1>
+
+<p class="subtitle">Generate captions from images using AI</p>
+
+<form method="POST" enctype="multipart/form-data" onsubmit="showLoader()">
+
+<input type="text" name="image_url" placeholder="Paste Image URL">
+
+<p class="divider">OR</p>
+
+<div class="upload-box">
+<input type="file" name="image_file" id="fileInput" onchange="previewImage(event)">
+<label for="fileInput">
+📂 Upload Image
+</label>
+</div>
+
+<button type="submit" class="generate-btn">
+Generate Caption
+</button>
+
+</form>
+
+<div class="preview-box">
+<img id="previewImage">
+</div>
+
+<div class="loader" id="loader">
+🤖 AI analyzing image...
+</div>
+
+
+{% if captions %}
+
+<div class="result-box">
+
+<h3>Generated Captions</h3>
+
+<ul id="captionList">
+
+{% for caption in captions %}
+
+<li>
+
+<div>
+
+<span>{{ caption.text }}</span>
+
+<div class="confidence">
+Confidence: {{ caption.confidence }}%
+</div>
+
+</div>
+
+<button onclick="copyCaption(this)">Copy</button>
+
+</li>
+
+{% endfor %}
+
+</ul>
+
+<button class="download-btn" onclick="downloadCaptions()">
+Download Captions
+</button>
+
+</div>
+
+{% endif %}
+
+</div>
+
+
+<script>
+
+/* image preview */
+
+function previewImage(event){
+
+const reader = new FileReader()
+
+reader.onload = function(){
+
+document.getElementById("previewImage").src = reader.result
+
+}
+
+reader.readAsDataURL(event.target.files[0])
+
+}
+
+
+/* loader */
+
+function showLoader(){
+
+document.getElementById("loader").style.display="block"
+
+}
+
+
+/* copy caption */
+
+function copyCaption(btn){
+
+let text = btn.parentElement.querySelector("span").innerText
+
+navigator.clipboard.writeText(text)
+
+btn.innerText="Copied!"
+
+setTimeout(()=>btn.innerText="Copy",1500)
+
+}
+
+
+/* download */
+
+function downloadCaptions(){
+
+let text=""
+
+document.querySelectorAll("#captionList span").forEach(el=>{
+text+=el.innerText+"\\n"
+})
+
+let blob=new Blob([text],{type:"text/plain"})
+
+let link=document.createElement("a")
+
+link.href=URL.createObjectURL(blob)
+
+link.download="captions.txt"
+
+link.click()
+
+}
+
+
+/* theme */
+
+function toggleTheme(){
+
+document.body.classList.toggle("light")
+
+}
+
+</script>
+
+</body>
+</html>
